@@ -2,7 +2,7 @@
 
 **Pan Arabica Systems · Preprint v1 · 23 December 2026**
 
-[Paper (PDF)](Gardner14.pdf) · [LaTeX source](paper/Gardner14.tex) · [Reproduction guide](computation/README.md) · [Proof notes](computation/PROOF.md) · [Case ledger](computation/ledger.csv)
+[Diderot OA:f325a8a9 · v1](https://projectdiderot.com/papers/f325a8a9-8d70-439c-8656-e1db218b3222) · [Paper (PDF)](Gardner14.pdf) · [LaTeX source](paper/Gardner14.tex) · [Reproduction guide](computation/README.md) · [Proof notes](computation/PROOF.md) · [Case ledger](computation/ledger.csv)
 
 On the ordinary 14 × 14 grid, choose as few points as possible with no collinear triple, subject to the condition that every further addition would create one. Every slope counts. Lines extend in both directions.
 
