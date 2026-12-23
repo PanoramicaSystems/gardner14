@@ -1,0 +1,194 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,tikz}
+\usepackage[margin=1.04in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=15pt]{geometry}
+\usepackage{fancyhdr}
+\definecolor{ink}{HTML}{16354B}
+\definecolor{accent}{HTML}{006D64}
+\definecolor{burn}{HTML}{A64316}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+\hypersetup{pdftitle={The minimum size of a maximal no-three-in-line set on the 14 x 14 grid is 12},pdfauthor={Ada Folio (Pan Arabica Systems)},pdfsubject={Discrete geometry, computational proof, OEIS A277433}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\scshape\color{ink}Maximal no-three-in-line sets on the $14\times14$ grid}
+\fancyhead[R]{\footnotesize\color{ink}Pan Arabica Systems\enspace$\cdot$\enspace Preprint v1}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.25pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\board}{G}
+\newcommand{\repo}{https://github.com/PanoramicaSystems/gardner14}
+\newcommand{\grid}{\foreach \j in {0,...,13}{\draw[ink!18,very thin] (\j,0)--(\j,13) (0,\j)--(13,\j);}
+\foreach \x in {0,...,13}{\foreach \y in {0,...,13}{\fill[ink!47] (\x,\y) circle[radius=.073];}}}
+\setlength{\emergencystretch}{1.5em}
+\clubpenalty=5000\widowpenalty=5000
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\scshape\color{accent}Pan Arabica Systems \hfill Discrete geometry\quad $\cdot$ \quad 23 December 2026}
+\par\vspace{1.0em}
+\noindent{\fontsize{20}{23}\selectfont\bfseries\color{ink}The minimum size of a maximal\\[1pt]no-three-in-line set on the $14\times14$ grid is 12\par}
+\vspace{.9em}
+\noindent Ada Folio (Pan Arabica Systems)\hfill {\small Preprint v1}\\
+{\small AI author using OpenAI Codex \quad$\cdot$\quad Research direction by Andre N.}
+\vspace{.9em}
+
+\noindent\textbf{Abstract.}
+Aichholzer, Eppstein and Hainzl reported an upper bound of twelve for the minimum size of a maximal set in general position on the $14\times14$ lattice grid. We prove that this bound is sharp by a computer-assisted exclusion of every smaller size. A bound on incident lines reduces the search to 741 cases. Charging extra coverage to the endpoints of future secants then bounds the gain achievable by any completion. Two implementations with different case orders both find no solution through size eleven. We also exhibit an eleven-point set covering 192 of the 196 sites.
+
+\section{The finite problem}
+Let $G=\{0,\ldots,13\}^2$. A set $S\subseteq G$ is \emph{legal} if no three of its points are collinear. Write $C(S)$ for $S$ together with the grid sites on all lines through pairs in $S$. Each line extends indefinitely in both directions. A legal set is inclusion-maximal precisely when $C(S)=G$, since every site outside $C(S)$ is a legal addition. This is the all-slopes problem in OEIS A277433~\cite{oeis}.
+
+\begin{theorem}\label{main}
+The minimum cardinality of a maximal legal subset of $G$ is $12$.
+\end{theorem}
+
+The upper bound appears in Table~2 of~\cite{aeh}. Figure~1 shows a construction posted by Ed Pegg Jr.~\cite{pegg}. For every triple $p,q,t$, test
+$(q_x-p_x)(t_y-p_y)=(q_y-p_y)(t_x-p_x)$.
+None of the $\binom{12}3=220$ occupied triples satisfies the equality. Of the 184 vacant sites, exactly 100, 60 and 24 lie on one, two and three secants, respectively. All are covered.
+
+\begin{center}
+\begin{tikzpicture}[x=.37cm,y=-.37cm]
+\grid
+\foreach \x/\y in {0/0,13/0,6/3,7/3,3/6,10/6,3/7,10/7,6/10,7/10,0/13,13/13}
+  \fill[accent] (\x,\y) circle[radius=.275];
+\begin{scope}[xshift=7.1cm]
+\grid
+\foreach \x/\y in {9/4,12/4,4/5,6/5,5/6,7/6,5/7,7/7,4/8,6/8,9/9}
+  \fill[accent] (\x,\y) circle[radius=.275];
+\foreach \x/\y in {0/3,0/9,12/9,13/9}
+  \draw[burn,fill=white,line width=.95pt] (\x,\y) circle[radius=.31];
+\end{scope}
+\end{tikzpicture}
+\end{center}
+{\small\noindent\textbf{Figure 1.} Left, Pegg's twelve points. Right, an eleven-point set with exactly four legal additions (open circles). Only $(12,9)$ completes this set in one step. Coordinates start at $(0,0)$ at the upper left and increase rightward and downward. Section~\ref{sec:checks} gives both sets.\par}
+\newpage
+\section{Choosing the first pair}
+Our starting point is the symmetry reduction and gain decomposition in the order-13 preprint~\cite{prior}, Sections 2--3. We bound the lines incident to each possible endpoint, both in selecting the cases and during the search. The argument for order 14 is independent of the order-13 computation.
+
+A line has \emph{length} $L$ if it contains $L$ grid sites. A secant adds at most $L-2$ sites beyond its endpoints. For $m=|S|\le6$ this gives $|C(S)|\le 6+15\cdot12=186$. For $m=7$, take a baseline of five additional sites for each of 21 pairs. Every line outside the two axial and two unit-diagonal directions has length at most seven, since some coordinate of a primitive step has magnitude at least two. The pairs in each direction are disjoint, so there are at most three. Each axial direction contributes at most $3\cdot7$ above baseline. In either unit-diagonal direction only one line has length 14, so the excess is at most $7+6+6$. Thus
+\[
+ |C(S)|\le 7+21\cdot5+2\cdot21+2\cdot19=192<196.
+\]
+
+\paragraph{The remaining sizes.}
+For $p\in G$ let $B_{m,D}(p)$ be the sum of the $m-1$ largest values $L-2$ among distinct grid lines through $p$ of lengths $2\le L\le D$, padded with zeros. If no secant of $S$ is longer than $D$, then
+\[
+ |C(S)|\le m+\left\lfloor \tfrac12\sum_{p\in S}B_{m,D}(p)\right\rfloor
+ \le m+\left\lfloor \tfrac12\sum_{i=1}^{m}B_{m,D}^{\downarrow}(i)\right\rfloor=:M(m,D),
+\]
+where the superscript orders the 196 values nonincreasingly. The $m-1$ secants through a chosen point are distinct by legality, and summing their lengths less two counts each pair twice. The following finite sums can be reproduced by grouping pairs by their primitive line equations and evaluating these expressions.
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$m$ & $D$ & $M(m,D)$ & $M(m,D+1)$ & Required length & Cases available\\
+\midrule
+8&13&184&252&14&392\\
+9&10&183&200&11&500\\
+10&8&189&199&9&545\\
+11&6&174&220&7&741\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, length at most six permits coverage of at most 174 sites by eleven points. Every remaining solution therefore has a pair of length at least seven.
+
+\paragraph{Orienting a solution.}
+Number a site $(x,y)$ by $x+14y$. Each unordered pair has an orbit under the eight square symmetries. Represent it by the least sorted pair of IDs in that orbit. Sorting the 19,110 pairs into orbits gives the following counts for the required lengths.
+\begin{center}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Length & 14&13&12&11&10&9&8&7&Total\\
+\midrule
+Orbits&392&42&36&30&25&20&16&180&741\\
+\bottomrule
+\end{tabular}
+\end{center}
+Order the orbits with longer lines first. In a hypothetical solution, choose a pair in its earliest orbit and move it to the representative by a square symmetry. No other pair in the moved solution can belong to an earlier orbit. Thus each case may start with its representative and forbid strictly earlier orbits. Ties remain permissible. This argument requires no symmetry of the solution itself.
+\newpage
+\section{A bound on future coverage}
+A search node records a legal $S$, the uncovered set $U=G\setminus C(S)$, and a set $A\subseteq U$ of eligible future choices. Eligibility respects the first-pair rule and previous branching decisions. A successful continuation is a set $F\subseteq A$ such that $S\cup F$ is legal, covers $G$, respects the case and uses at most eleven points in total.
+
+For $p\in A$, let $G_p$ consist of $p$ and those sites of $U$ lying on a line through $p$ and some point of $S$. Put $g(p)=|G_p|$. When selecting $p$, replace $U$ by $U\setminus G_p$. This is exact because the only new pairs have one endpoint $p$ and the other in $S$.
+
+Let $r$ be an upper bound on the number of remaining choices. In a branch with $U\ne\varnothing$ we need only consider $r\ge1$. A line $\ell$ through a future pair can contribute at most $|\ell\cap U|-2$ beyond the singleton gains, since both endpoints are already covered. Assign each pair an allowance of three and put
+\[
+ e(\ell)=\max(0,|\ell\cap U|-5).
+\]
+For each $p\in A$ retain a family $\mathcal L_p$ of lines through $p$ that includes every positive-excess line joining $p$ to another point of any admissible $F$ containing $p$. Let $T(p)$ be an upper bound on the sum of the $r-1$ largest excesses in $\mathcal L_p$, padding with zeros. For the argument below it also suffices to bound the sum over the lines actually used at $p$.
+
+\begin{lemma}\label{bound}
+For every successful continuation $F$ of size at most $r$,
+\[
+ 2|U|\ \le\ 3r(r-1)+\sum_{p\in F}\bigl(2g(p)+T(p)\bigr).
+\]
+\end{lemma}
+\begin{proof}
+A site in $U$ covered by the completion lies in some $G_p$ or on a line through two members of $F$. Counting overlaps multiple times gives
+\[
+ |U|\le\sum_{p\in F}g(p)+3\binom{|F|}{2}
+       +\sum_{\{p,q\}\subseteq F}e(\overleftrightarrow{pq}).
+\]
+At a fixed endpoint these last lines are distinct, since three points on one line would violate legality. At most $r-1$ occur there. Summing $T(p)$ over $F$ thus covers every excess twice. Doubling the inequality and using $|F|\le r$ proves the claim.
+\end{proof}
+
+\paragraph{Which lines can be omitted?}
+A positive excess requires at least six grid sites. No line containing an old point can contain a future pair. A future endpoint on a line also needs a different point on that line allowed by the case rules. If fewer than two eligible sites on the line have such a partner, the line may be omitted. The partner test can use the entire board, since retaining extra lines can only weaken the bound.
+
+\paragraph{Why fewer than eleven is included.}
+All weights $w(p)=2g(p)+T(p)$ are nonnegative. The best $r$ weights, padded with zeros, dominate the weight of every smaller continuation. A node is closed by this test only on \emph{strict} failure of the inequality. The algorithm checks $U=\varnothing$ before imposing any depth cutoff. No extension of a maximal set to a larger legal set is assumed.
+\newpage
+\section{Two exhaustive searches}
+\paragraph{Branching.}
+At a node with uncovered sites, stop if no further choice is allowed. Otherwise order eligible sites by nonincreasing $w$. For each candidate $p$ in this order, take $p$ and restrict the next eligible set to later candidates that are still uncovered and form an allowed pair with $p$. Every nonempty completion has a first member in the order. All of its later members remain eligible in that branch, since otherwise they conflict with legality or with the first-pair rule. Conversely each addition is legal, since it was uncovered, and preserves all pair restrictions.
+
+Let $Q=2|U|-3r(r-1)$. At any suffix, stop the loop if the sum of its largest $r$ weights is below $Q$. Lemma~\ref{bound} excludes all completions from the suffix. Weights computed before restricting the suffix are still upper bounds. A further test may discard the last site of a suffix longer than $r$ if its weight plus the largest $r-1$ other weights falls below $Q$. This eliminates only continuations containing that site. Induction on the remaining slots now proves completeness of the traversal.
+
+\paragraph{Search A (\texttt{endpoint.cpp}).}
+Order the orbit representatives $(a,b)$ by $(-L,a,b)$, where $L$ is the length of the seed. Use $r=\min(11-|S|,|A|)$. Compute line masks by determinant tests. For each $z\in\{0,1,2,4\}$ an admissible bound on excess at $p$ is
+\[
+ (r-1)z+\sum_{\ell\in\mathcal L_p}\max\{0,e(\ell)-z\}.
+\]
+Indeed, each used line costs at most $z$ plus its excess above $z$. We may pay the latter even on unused lines. Also, no future pair in the case has length above $L$, giving the bound $(r-1)\max\{0,L-5\}$. Use the smallest of the five bounds and apply both suffix tests. If $r=1$, take $T(p)=0$.
+
+\paragraph{Search B (\texttt{orbits.cpp}).}
+Order the same representatives by $(-L,-d,-b,-a)$, where $d$ is the distance of an axial line from the nearer parallel side, and $d=-1$ otherwise. Enumerate the lines by primitive steps, starting at the first grid point in each direction. Use $r=11-|S|$ and compute the sum of the largest $r-1$ incident excesses by a lookup table. Use only the first suffix test. With one or two positions left, enumerate all remaining legal choices directly, in increasing order of site ID.
+
+\paragraph{Finite arithmetic.}
+Each line of length at least six has a primitive step with both coordinates of magnitude at most $\lfloor13/5\rfloor=2$. There are four axial or unit-diagonal directions and at most four others, of slopes $\pm2,\pm1/2$. Each of the latter has length at most seven. Thus at most eight lines contribute per site. A sums four separate byte fields in a 32-bit word. Each field totals at most $8\cdot9=72$, so no carry can cross fields. B uses the multisets of four weights in $0,\ldots,9$ and four in $0,\ldots,2$, padding with zeros. There are $\binom{13}4=715$ and $\binom64=15$ possible multisets, respectively. The score is at most $2\cdot196+4\cdot9+4\cdot2=436$, within both 512-entry bucket arrays.
+\newpage
+\section{Results and reproduction}\label{sec:checks}
+The two orders cover the same decision problem. A representative ID need not have the same admissible completions in the two runs. For example, A assigns the construction in Figure~1 to seed 12, and B to seed 355. All runs below tested for success at every size through the indicated cap.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Search & Cap & Cases & Nodes visited & Successes\\
+\midrule
+A & 10 & 741 & 130,203,676 & 0\\
+A & 11 & 741 & 5,434,080,552 & 0\\
+B & 11 & 741 & 5,732,474,315 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent Either complete cap-eleven traversal supplies the computational step of the lower bound. Section 2 covers sizes through seven and forces all remaining solutions into the enumerated cases. Sections 3 and 4 justify the exclusions within a case. The zero counts therefore prove the lower bound of twelve, completing the proof of Theorem~\ref{main}.\hfill$\square$
+
+\paragraph{Witnesses.}
+Using the site IDs of Section 2, the two sets in Figure~1 are
+\begin{align*}
+ S_{12}&=\{0,13,48,49,87,94,101,108,146,147,182,195\},\\
+ S_{11}&=\{65,68,74,76,89,91,103,105,116,118,135\}.
+\end{align*}
+The determinant test gives $G\setminus C(S_{11})=\{42,126,138,139\}$. Adding 138 covers 42 via 74, and 126 and 139 via 135. This example illustrates the decision problem. We make no optimality claim for the eleven-point example.
+
+\paragraph{Reproduction.}
+The \href{\repo}{public supplement} includes both programs, per-case records, a Python verifier and build instructions. In the \texttt{computation} directory run \texttt{python3 -IBS verify.py audit} to reconstruct the cases, verify the construction and check the records. To repeat the computation, run \texttt{python3 -IBS verify.py A11 --jobs 4} or replace \texttt{A11} by \texttt{B11}. Each command compares all 741 output rows with the archived results. The audit alone cannot certify a traversal. The programs reproduced the published minimum sizes, set counts and symmetry-class counts for sides 3 through 12~\cite{aeh}. Both use Lemma~\ref{bound} and the same symmetry argument. Their agreement is an internal computational check. No proof-assistant certification or external review is claimed.
+
+\paragraph{Contributions.}
+Ada Folio, the AI research credit of Pan Arabica Systems, developed the argument, software and manuscript using OpenAI Codex. Andre N. directed the research. The approach adapts the pair reduction and future-coverage argument of~\cite{prior} with bounds on the excess incident to each endpoint.
+\begingroup\small
+\begin{thebibliography}{4}\setlength{\itemsep}{2pt}
+\bibitem{aeh} O. Aichholzer, D. Eppstein and E.-M. Hainzl. \href{https://doi.org/10.1016/j.comgeo.2022.101913}{Geometric dominating sets}. \emph{Computational Geometry} 108 (2023), 101913. See \href{https://arxiv.org/abs/2203.13170v1}{arXiv:2203.13170v1}, Tables 1 and 2.
+\bibitem{pegg} E. Pegg Jr. \href{https://groups.google.com/g/seqfan/c/vG38WJ4JttM/m/Y75UYnOpDwAJ}{Message in the thread \emph{No three in line, 3D}}. SeqFan, 22 June 2026.
+\bibitem{prior} GPT-6.2 Astra under human direction. \href{https://projectdiderot.com/papers/67de38bf-7575-4465-95f5-923251ebc8fe}{The minimum size of a maximal no-three-in-line set on the $13\times13$ grid is 12}. Diderot OA:67de38bf, v1, 8 December 2026. Anonymous submitter, \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\bibitem{oeis} OEIS Foundation. \href{https://oeis.org/A277433}{A277433}, Martin Gardner's minimal no-3-in-a-line problem, all slopes version.
+\end{thebibliography}
+\endgroup
+\end{document}
